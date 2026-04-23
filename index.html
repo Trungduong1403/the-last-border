@@ -519,6 +519,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>THE LAST BORDER: BREAKING DAWN</title>
+
+    <!-- ===== PWA ===== -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#111111">
+    <meta name="description" content="Tower defense - bao ve bien gioi cuoi cung.">
+    <!-- iOS support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Last Border">
+    <link rel="apple-touch-icon" href="./icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512x512.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
         
@@ -1915,5 +1927,14 @@ function drawBar(x, y, pct, color) {
     if (ui) ui.innerText = saved;
   }
 })();
+
+// Register Service Worker (PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function(reg){ console.log('[PWA] SW registered, scope:', reg.scope); })
+      .catch(function(err){ console.warn('[PWA] SW registration failed:', err); });
+  });
+}
 </script>
 </body></html>

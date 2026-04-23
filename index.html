@@ -1022,6 +1022,27 @@ window.onload = () => {
     
     renderMapList(0); generateMap(); drawGame(0);
 
+    // --- Share link ?map=N: pre-select map khi ban be click vao link da share ---
+    (function applyMapFromUrl(){
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get('map');
+        if (raw === null) return;
+        const idx = parseInt(raw, 10);
+        if (isNaN(idx) || idx < 0 || idx >= MAPS.length) return;
+        if (idx > unlockedMaps) {
+            showToast("Map " + (idx+1) + " chua mo khoa - bat dau tu dau");
+            return;
+        }
+        currentMapIdx = idx;
+        const themeIdx = Math.floor(idx / 7);
+        themeSelect.value = themeIdx;
+        renderMapList(themeIdx);
+        generateMap(); drawGame(0);
+        const startBtn = document.getElementById('btn-start-game');
+        startBtn.disabled = false;
+        startBtn.innerText = "START BATTLE";
+    })();
+
     document.getElementById('btn-start-game').onclick = () => {
         Audio.init(); 
         let inputName = document.getElementById('input-player-name').value.trim();
@@ -1097,10 +1118,43 @@ window.onload = () => {
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([document.documentElement.outerHTML], {type: 'text/html'}));
         a.download = 'The_Last_Border.html'; a.click();
     };
-    document.getElementById('btn-share').onclick = () => {
-        const temp = document.createElement("input"); temp.value = "https://thelastborder.com/play?map=" + currentMapIdx;
-        document.body.appendChild(temp); temp.select(); document.execCommand("copy"); document.body.removeChild(temp);
-        showToast("Link Copied!");
+    document.getElementById('btn-share').onclick = async () => {
+        const shareUrl = "https://trungduong1403.github.io/the-last-border/?map=" + currentMapIdx;
+        const shareData = {
+            title: "The Last Border",
+            text: "Chơi tower defense cùng tui đi — The Last Border",
+            url: shareUrl
+        };
+        // 1. Uu tien Web Share API (mobile: mo native share sheet - Zalo, Messenger, SMS...)
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+                showToast("Shared!");
+                return;
+            } catch (e) {
+                // User huy share, hoac API fail -> fallback copy
+                if (e && e.name === 'AbortError') return;
+            }
+        }
+        // 2. Fallback: modern Clipboard API
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                showToast("Link Copied!");
+                return;
+            } catch (e) { /* fall through */ }
+        }
+        // 3. Fallback: execCommand cho browser cu
+        try {
+            const temp = document.createElement("input");
+            temp.value = shareUrl;
+            document.body.appendChild(temp); temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            showToast("Link Copied!");
+        } catch (e) {
+            showToast("Copy failed - " + shareUrl);
+        }
     };
 
     requestAnimationFrame(gameLoop);

@@ -1,0 +1,20 @@
+# File gốc Gemini (giữ local làm backup, không push)
+The_Last_Border.html
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs
+*.log
+
+# Env / secrets
+.env
+.env.*
